@@ -1,0 +1,34 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: collegedunia-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    environment:
+      # Timezone for correct 9AM / 2PM / 7PM scheduling
+      - GENERIC_TIMEZONE=Asia/Kolkata
+      - TZ=Asia/Kolkata
+      # Disable telemetry (fixes EAI_AGAIN DNS errors)
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_TEMPLATES_ENABLED=false
+      # Host config
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      # Enable community nodes
+      - N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true
+    volumes:
+      # Persist n8n data (workflows, credentials, execution history)
+      - n8n_data:/home/node/.n8n
+      # Mount our project files so n8n can access templates & scripts
+      - ./templates:/home/node/templates:ro
+      - ./data:/home/node/data
+      - ./n8n_workflows:/home/node/workflows:ro
+
+volumes:
+  n8n_data:
+    external: true
